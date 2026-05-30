@@ -1,0 +1,253 @@
+openapi: 3.0.3
+info:
+  title: Panini Tickets API
+  description: >
+    Contrato de integración para la gestión de tickets de soporte interno
+    relacionados con la distribución del álbum oficial de la Copa Mundial FIFA 2026.
+    El backend no está implementado en esta prueba de concepto: la aplicación móvil
+    funciona con datos mock, pero consume este contrato tal como lo haría con un backend real.
+  version: 1.0.0
+
+servers:
+  - url: https://api.panini-tickets.example
+    description: Servidor de integración (placeholder para la PoC)
+
+tags:
+  - name: Tickets
+    description: Operaciones sobre tickets de soporte
+
+paths:
+  /api/tickets:
+    get:
+      tags: [Tickets]
+      summary: Listar tickets
+      description: Devuelve todos los tickets de soporte, ordenados por prioridad descendente.
+      operationId: getTickets
+      responses:
+        "200":
+          description: Lista de tickets obtenida correctamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+              example:
+                - id: "TCK-1001"
+                  title: "Faltante de sobres en pedido de Tosty"
+                  description: "Tosty reporta 1.200 sobres faltantes en la entrega destinada a los puntos de venta de Heredia. Afecta la reposición de 8 sucursales."
+                  priority: "ALTA"
+                  status: "ABIERTO"
+                  provider: "Tosty"
+                  category: "INVENTARIO"
+                  createdAt: "2026-02-10"
+    post:
+      tags: [Tickets]
+      summary: Crear ticket
+      description: Registra un nuevo ticket de soporte. El estado inicial es ABIERTO.
+      operationId: createTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketRequest"
+            example:
+              title: "Faltante de sobres en pedido de Tosty"
+              description: "Tosty reporta 1.200 sobres faltantes en la entrega destinada a los puntos de venta de Heredia."
+              priority: "ALTA"
+              provider: "Tosty"
+              category: "INVENTARIO"
+      responses:
+        "201":
+          description: Ticket creado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "400":
+          description: Datos inválidos en la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/tickets/{id}:
+    get:
+      tags: [Tickets]
+      summary: Obtener ticket por id
+      operationId: getTicketById
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      responses:
+        "200":
+          description: Ticket encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Ticket no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/tickets/{id}/status:
+    patch:
+      tags: [Tickets]
+      summary: Actualizar estado del ticket
+      operationId: updateTicketStatus
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStatusRequest"
+            example:
+              status: "EN_PROGRESO"
+      responses:
+        "200":
+          description: Estado actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Ticket no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/tickets/{id}/priority:
+    patch:
+      tags: [Tickets]
+      summary: Actualizar prioridad del ticket
+      description: >
+        Cambia la prioridad del ticket. El backend debe reordenar la lista por prioridad,
+        reflejando los cambios que la aplicación muestra de forma reactiva.
+      operationId: updateTicketPriority
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePriorityRequest"
+            example:
+              priority: "MEDIA"
+      responses:
+        "200":
+          description: Prioridad actualizada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Ticket no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  parameters:
+    TicketId:
+      name: id
+      in: path
+      required: true
+      description: Identificador único del ticket.
+      schema:
+        type: string
+      example: "TCK-1001"
+
+  schemas:
+    Priority:
+      type: string
+      description: Prioridad del ticket. A mayor urgencia, primero en el listado.
+      enum: [BAJA, MEDIA, ALTA]
+
+    TicketStatus:
+      type: string
+      description: Estado del ciclo de vida del ticket.
+      enum: [ABIERTO, EN_PROGRESO, RESUELTO, CERRADO]
+
+    TicketCategory:
+      type: string
+      description: Tipo de incidencia, alineado con los procesos de distribución.
+      enum: [PROVEEDOR, INVENTARIO, DISTRIBUCION, LOGISTICA, SOPORTE]
+
+    Ticket:
+      type: object
+      description: Representación completa de un ticket de soporte.
+      required: [id, title, description, priority, status, provider, category, createdAt]
+      properties:
+        id:
+          type: string
+          example: "TCK-1001"
+        title:
+          type: string
+          example: "Faltante de sobres en pedido de Tosty"
+        description:
+          type: string
+          example: "Tosty reporta 1.200 sobres faltantes en la entrega destinada a los puntos de venta de Heredia."
+        priority:
+          $ref: "#/components/schemas/Priority"
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+        provider:
+          type: string
+          example: "Tosty"
+        category:
+          $ref: "#/components/schemas/TicketCategory"
+        createdAt:
+          type: string
+          format: date
+          example: "2026-02-10"
+
+    CreateTicketRequest:
+      type: object
+      description: Cuerpo para registrar un nuevo ticket. El estado inicial lo asigna el backend (ABIERTO).
+      required: [title, description, priority, provider, category]
+      properties:
+        title:
+          type: string
+          example: "Faltante de sobres en pedido de Tosty"
+        description:
+          type: string
+          example: "Tosty reporta 1.200 sobres faltantes en la entrega destinada a los puntos de venta de Heredia."
+        priority:
+          $ref: "#/components/schemas/Priority"
+        provider:
+          type: string
+          example: "Tosty"
+        category:
+          $ref: "#/components/schemas/TicketCategory"
+
+    UpdateStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+
+    UpdatePriorityRequest:
+      type: object
+      required: [priority]
+      properties:
+        priority:
+          $ref: "#/components/schemas/Priority"
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Ticket no encontrado."
+        statusCode:
+          type: integer
+          example: 404

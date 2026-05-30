@@ -1,0 +1,6 @@
+## Retrofit, DTOs y Networking Layer
+En data/remote/
+RetrofitClient.kt se define con preparación de conexión con Backend con OkHttp,HttpLoggingInterceptor y GsonConverterFactory
+TiecketApiService.kt: Define los contratos, con endpoints coherentes
+dto, los DTOs (TicketDto, CreateTicketRequest, UpdateStatusRequest, UpdatePriorityRequest) representan futuras conexiones coherentes
+ 

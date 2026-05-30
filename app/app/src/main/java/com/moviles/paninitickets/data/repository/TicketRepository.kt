@@ -15,6 +15,7 @@ class TicketRepository {
 
     val tickets: StateFlow<List<Ticket>> = _tickets.asStateFlow()
 
+    //Function to add tickets
     fun addTicket(
         title: String,
         description: String,
@@ -35,7 +36,7 @@ class TicketRepository {
 
         _tickets.value = sortedByPriority(_tickets.value + newTicket)
     }
-
+    // Update Tickets
     fun updateStatus(id: String, status: TicketStatus) {
         _tickets.value = sortedByPriority(
             _tickets.value.map { ticket ->
@@ -43,7 +44,7 @@ class TicketRepository {
             }
         )
     }
-
+    //Up the ticket filtered by priority
     fun updatePriority(id: String, priority: Priority) {
         _tickets.value = sortedByPriority(
             _tickets.value.map { ticket ->
