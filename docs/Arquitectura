@@ -1,0 +1,8 @@
+## MVVM sepración por capas
+Se crean tres capas:
+- domain, donde se crean los modelos de negocio o mejor dicho objetos  (Ticket, Priority, TicketStatus, TicketCategory).
+- data, de donde salen los datos, basicamente los mocks usados
+- ui, es Compose mas los ViewModels, organizados en lo solicitado (login, lista, detalles, crear) Nombres en inglṕes en código
+
+Se usa una UI declarativa con compose, entrada MainActivity seguido dePaniniTicketsApp(), pasa a PaniniTicketsTheme + AppNavHost
+

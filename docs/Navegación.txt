@@ -1,0 +1,4 @@
+## Navegación del sistema
+En navigation
+AppDestinations.kt define las rutas entre pantallas del sistema
+AppNavHost.kt va de la mano con el anterior es como el mapa de navegación
